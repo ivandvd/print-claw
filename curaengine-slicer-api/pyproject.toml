@@ -48,9 +48,9 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://makermate.org"  # legacy
-Repository = "https://github.com/makermate/curaengine-api"
-Documentation = "https://github.com/makermate/curaengine-api#readme"
+Homepage = ""
+Repository = ""
+Documentation = ""
 
 [tool.setuptools.packages.find]
 where = ["src"]

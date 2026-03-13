@@ -8,7 +8,7 @@ metadata:
       "skillKey": "claw3d",
       "primaryEnv": "FAL_API_KEY",
       "requires": {{REQUIRES_JSON}},
-      "homepage": "https://github.com/makermate/openclaw-3d",
+      "homepage": "",
       "install": [
         {
           "id": "uv",

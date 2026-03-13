@@ -8,7 +8,7 @@
 #   4. Starts all services
 #
 # Usage:
-#   git clone --recursive https://github.com/makermate/clarvis-ai.git
+#   git clone --recursive <your-repo-url>
 #   cd clarvis-ai
 #   ./setup.sh
 #
