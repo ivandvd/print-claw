@@ -1,0 +1,19 @@
+services:
+  slicer:
+    platform: linux/amd64
+    build:
+      context: .
+      args:
+        GH_TOKEN: ${GH_TOKEN:-}
+    image: curaengine-api:latest
+    ports:
+      - "8000:8000"
+    environment:
+      - CURA_THREADS=1
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2g
+
+

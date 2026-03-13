@@ -1,0 +1,90 @@
+# Clarvis AI — All-in-one 3D printing assistant
+#
+# Usage:
+#   docker compose up -d
+#
+# Services:
+#   gateway  — OpenClaw + claw3d CLI (AI agent, messaging channels)
+#   slicer   — CuraEngine REST API (3D model → G-code)
+
+services:
+  slicer:
+    build:
+      context: ./curaengine-slicer-api
+      dockerfile: Dockerfile
+    platform: linux/amd64
+    image: clarvis:slicer
+    container_name: clarvis-slicer
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 4G
+    # Not exposed to host — only reachable by gateway via internal network
+    environment:
+      CURA_THREADS: 4
+
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: clarvis:latest
+    container_name: clarvis-gateway
+    depends_on:
+      - slicer
+    init: true
+    restart: unless-stopped
+    ports:
+      # Default: localhost only. Set OPENCLAW_GATEWAY_PORT=18789 for LAN access.
+      # Telegram/Discord use outbound long-polling, no inbound port needed.
+      - "${OPENCLAW_GATEWAY_PORT:-127.0.0.1:18789}:18789"
+    volumes:
+      - ${OPENCLAW_CONFIG_DIR:-~/.clarvis}:/home/node/.openclaw
+      - ${OPENCLAW_WORKSPACE_DIR:-~/.clarvis/workspace}:/home/node/.openclaw/workspace
+    environment:
+      # Agent model (OpenClaw resolves GEMINI_API_KEY for google provider)
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      GEMINI_API_KEY: ${GOOGLE_API_KEY:-}
+      # Messaging channels
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:-}
+      # 3D generation (AI)
+      CLAW3D_PROVIDER: ${CLAW3D_PROVIDER:-fal}
+      FAL_API_KEY: ${FAL_API_KEY:-}
+      REPLICATE_API_TOKEN: ${REPLICATE_API_TOKEN:-}
+      # 3D model search
+      CLAW3D_DIRECTORY_PROVIDERS: ${CLAW3D_DIRECTORY_PROVIDERS:-thingiverse}
+      THINGIVERSE_ACCESS_TOKEN: ${THINGIVERSE_ACCESS_TOKEN:-}
+      # Exec: wait up to 2 min before backgrounding (convert/preview finish in-band)
+      PI_BASH_YIELD_MS: "120000"
+      # Slicing & printing
+      CLAW3D_SLICER_URL: ${CLAW3D_SLICER_URL:-http://slicer:8000}
+      CLAW3D_PRINTER: ${CLAW3D_PRINTER:-}
+      CLAW3D_DEBUG: ${CLAW3D_DEBUG:-0}
+      CLAW3D_CONFIG_PATH: /home/node/.openclaw/claw3d/config.json
+      # Gateway
+      OPENCLAW_GATEWAY_BIND: ${OPENCLAW_GATEWAY_BIND:-lan}
+      OPENCLAW_GATEWAY_TOKEN: ${OPENCLAW_GATEWAY_TOKEN:-}
+    command: node dist/index.js gateway --bind ${OPENCLAW_GATEWAY_BIND:-lan} --port 18789
+
+  cli:
+    image: clarvis:latest
+    container_name: clarvis-cli
+    depends_on:
+      - gateway
+      - slicer
+    stdin_open: true
+    tty: true
+    volumes:
+      - ${OPENCLAW_CONFIG_DIR:-~/.clarvis}:/home/node/.openclaw
+      - ${OPENCLAW_WORKSPACE_DIR:-~/.clarvis/workspace}:/home/node/.openclaw/workspace
+    environment:
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      CLAW3D_PROVIDER: ${CLAW3D_PROVIDER:-fal}
+      CLAW3D_SLICER_URL: ${CLAW3D_SLICER_URL:-http://slicer:8000}
+      CLAW3D_DIRECTORY_PROVIDERS: ${CLAW3D_DIRECTORY_PROVIDERS:-thingiverse}
+      THINGIVERSE_ACCESS_TOKEN: ${THINGIVERSE_ACCESS_TOKEN:-}
+    entrypoint: ["node", "dist/index.js"]
+    profiles:
+      - cli  # Only started on demand: docker compose --profile cli run cli
