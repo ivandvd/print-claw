@@ -181,7 +181,7 @@ async function main() {
 
   // ── Start now? ─────────────────────────────────────────────
   const startNow = await p.confirm({
-    message: 'Start Clarvis now?',
+    message: 'Start Print-Claw now?',
     initialValue: true,
   });
   if (p.isCancel(startNow)) bail();

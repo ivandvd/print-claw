@@ -1,10 +1,10 @@
-# Clarvis AI — Extends OpenClaw with claw3d CLI for 3D printing skills.
+# Print-Claw — Extends OpenClaw with claw3d CLI for 3D printing skills.
 #
 # Layers on the published OpenClaw image (GHCR) so users never need to build
 # OpenClaw from source. Adds Python, ffmpeg, xvfb, and the claw3d package.
 #
 # Build:
-#   docker build -t clarvis:latest .
+#   docker build -t print-claw:latest .
 #
 ARG OPENCLAW_IMAGE=ghcr.io/openclaw/openclaw:main
 

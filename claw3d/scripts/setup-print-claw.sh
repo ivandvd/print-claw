@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# claw3d onboarding for Clarvis AI distribution.
+# claw3d onboarding for Print-Claw distribution.
 #
-# Sourced by clarvis-ai/setup.sh after OpenClaw's own onboarding.
+# Sourced by print-claw/setup.sh after OpenClaw's own onboarding.
 # Expects these variables from the caller:
 #   ENV_FILE    — path to .env file
-#   CONFIG_DIR  — path to config dir (~/.clarvis)
-#   SCRIPT_DIR  — clarvis-ai repo root
+#   CONFIG_DIR  — path to config dir (~/.print-claw)
+#   SCRIPT_DIR  — print-claw repo root
 #
 # Handles:
 #   - Capabilities selection (AI, search, slice/print)
@@ -219,7 +219,7 @@ for var in GOOGLE_API_KEY FAL_API_KEY REPLICATE_API_TOKEN THINGIVERSE_ACCESS_TOK
   declare "$var=$val"
 done
 
-upsert_env "OPENCLAW_IMAGE" "clarvis:latest"
+upsert_env "OPENCLAW_IMAGE" "print-claw:latest"
 upsert_env "OPENCLAW_GATEWAY_BIND" "lan"
 upsert_env "CLAW3D_PROVIDER" "$AI_PROVIDER"
 upsert_env "CLAW3D_DIRECTORY_PROVIDERS" "$DIRECTORY_PROVIDER"

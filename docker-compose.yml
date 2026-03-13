@@ -1,4 +1,4 @@
-# Clarvis AI — All-in-one 3D printing assistant
+# Print-Claw — All-in-one 3D printing assistant
 #
 # Usage:
 #   docker compose up -d
@@ -13,8 +13,8 @@ services:
       context: ./curaengine-slicer-api
       dockerfile: Dockerfile
     platform: linux/amd64
-    image: clarvis:slicer
-    container_name: clarvis-slicer
+    image: print-claw:slicer
+    container_name: print-claw-slicer
     restart: unless-stopped
     deploy:
       resources:
@@ -29,8 +29,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: clarvis:latest
-    container_name: clarvis-gateway
+    image: print-claw:latest
+    container_name: print-claw-gateway
     depends_on:
       - slicer
     init: true
@@ -40,8 +40,8 @@ services:
       # Telegram/Discord use outbound long-polling, no inbound port needed.
       - "${OPENCLAW_GATEWAY_PORT:-127.0.0.1:18789}:18789"
     volumes:
-      - ${OPENCLAW_CONFIG_DIR:-~/.clarvis}:/home/node/.openclaw
-      - ${OPENCLAW_WORKSPACE_DIR:-~/.clarvis/workspace}:/home/node/.openclaw/workspace
+      - ${OPENCLAW_CONFIG_DIR:-~/.print-claw}:/home/node/.openclaw
+      - ${OPENCLAW_WORKSPACE_DIR:-~/.print-claw/workspace}:/home/node/.openclaw/workspace
     environment:
       # Agent model (OpenClaw resolves GEMINI_API_KEY for google provider)
       GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
@@ -69,16 +69,16 @@ services:
     command: node dist/index.js gateway --bind ${OPENCLAW_GATEWAY_BIND:-lan} --port 18789
 
   cli:
-    image: clarvis:latest
-    container_name: clarvis-cli
+    image: print-claw:latest
+    container_name: print-claw-cli
     depends_on:
       - gateway
       - slicer
     stdin_open: true
     tty: true
     volumes:
-      - ${OPENCLAW_CONFIG_DIR:-~/.clarvis}:/home/node/.openclaw
-      - ${OPENCLAW_WORKSPACE_DIR:-~/.clarvis/workspace}:/home/node/.openclaw/workspace
+      - ${OPENCLAW_CONFIG_DIR:-~/.print-claw}:/home/node/.openclaw
+      - ${OPENCLAW_WORKSPACE_DIR:-~/.print-claw/workspace}:/home/node/.openclaw/workspace
     environment:
       GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
       CLAW3D_PROVIDER: ${CLAW3D_PROVIDER:-fal}

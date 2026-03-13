@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Patch openclaw.json with claw3d-specific config.
-# Sourced by clarvis-ai/setup.sh after the interactive setup.
+# Sourced by print-claw/setup.sh after the interactive setup.
 # Expects: CONFIG_DIR from caller.
 
 OPENCLAW_CONFIG="$CONFIG_DIR/openclaw.json"

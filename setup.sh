@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Clarvis AI — One-command setup for the open-source 3D printing assistant.
+# Print-Claw — One-command setup for the open-source 3D printing assistant.
 #
 # Thin orchestrator that:
 #   1. Builds Docker images
@@ -9,7 +9,7 @@
 #
 # Usage:
 #   git clone --recursive <your-repo-url>
-#   cd clarvis-ai
+#   cd print-claw
 #   ./setup.sh
 #
 set -euo pipefail
@@ -35,7 +35,7 @@ upsert_env() {
 }
 
 ENV_FILE="$SCRIPT_DIR/.env"
-CONFIG_DIR="${OPENCLAW_CONFIG_DIR:-$HOME/.clarvis}"
+CONFIG_DIR="${OPENCLAW_CONFIG_DIR:-$HOME/.print-claw}"
 
 # ── Pre-flight checks ──────────────────────────────────────────────
 if ! command -v docker >/dev/null 2>&1; then
@@ -58,20 +58,20 @@ done
 
 echo ""
 echo "╭──────────────────────────────────────────────────────────╮"
-echo "│  Clarvis AI — Open-source 3D printing assistant setup    │"
+echo "│  Print-Claw — Open-source 3D printing assistant setup     │"
 echo "╰──────────────────────────────────────────────────────────╯"
 
 # ── 1. Build Docker images ────────────────────────────────────────
 section "Building Docker images"
 
-step "Building clarvis:latest (OpenClaw + claw3d CLI)..."
-docker build --progress=plain -t clarvis:latest "$SCRIPT_DIR"
+step "Building print-claw:latest (OpenClaw + claw3d CLI)..."
+docker build --progress=plain -t print-claw:latest "$SCRIPT_DIR"
 
-step "Building clarvis:slicer (CuraEngine API)..."
+step "Building print-claw:slicer (CuraEngine API)..."
 step "(This may take a while on first run — CuraEngine builds under emulation)"
 docker build --progress=plain --platform linux/amd64 \
   -f "$SCRIPT_DIR/curaengine-slicer-api/Dockerfile" \
-  -t clarvis:slicer \
+  -t print-claw:slicer \
   "$SCRIPT_DIR/curaengine-slicer-api"
 
 # ── 2. OpenClaw onboarding (gateway, channels, auth) ─────────────
@@ -91,7 +91,7 @@ echo "│  • Group policy → select \"open\"                        │"
 echo "│    (allows your bot to respond in group chats)          │"
 echo "│                                                         │"
 echo "│  If unsure about other options, keep the defaults.      │"
-echo "│  Clarvis will adjust remaining settings automatically.  │"
+echo "│  Print-Claw will adjust remaining settings automatically. │"
 echo "└─────────────────────────────────────────────────────────┘"
 echo ""
 
@@ -168,7 +168,7 @@ REPLICATE_API_TOKEN=$(read_json_key "REPLICATE_API_TOKEN")
 THINGIVERSE_ACCESS_TOKEN=$(read_json_key "THINGIVERSE_ACCESS_TOKEN")
 
 # Write .env
-upsert_env "OPENCLAW_IMAGE" "clarvis:latest"
+upsert_env "OPENCLAW_IMAGE" "print-claw:latest"
 upsert_env "OPENCLAW_GATEWAY_BIND" "lan"
 upsert_env "CLAW3D_PROVIDER" "$AI_PROVIDER"
 upsert_env "CLAW3D_DIRECTORY_PROVIDERS" "$DIRECTORY_PROVIDER"
@@ -200,7 +200,7 @@ cp -r "$CLAW3D_SKILL_DIR" "$CONFIG_DIR/workspace/skills/claw3d"
 echo "  Building skill... done (modules: $CLAW3D_MODULES)"
 
 # ── Configure openclaw.json ──────────────────────────────────────
-source "$SCRIPT_DIR/claw3d/scripts/setup-clarvis-config.sh" > /dev/null 2>&1
+source "$SCRIPT_DIR/claw3d/scripts/setup-print-claw-config.sh" > /dev/null 2>&1
 echo "  Configuring agent model... done"
 
 # ── Start services ────────────────────────────────────────────
@@ -222,7 +222,7 @@ except: pass
 
   echo ""
   echo "╭──────────────────────────────────────────────────────────╮"
-  echo "│  Clarvis AI is running!                                  │"
+  echo "│  Print-Claw is running!                                   │"
   echo "│                                                          │"
   if [[ -n "$GW_TOKEN" ]]; then
   echo "│  Control UI:                                             │"
