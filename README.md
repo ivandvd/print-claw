@@ -66,14 +66,7 @@ Key variables:
 
 ## Usage
 
-Once running, just message the bot:
-
-- "make me a phone stand"
-- "search thingiverse for a raspberry pi case"
-- "slice the model with 20% infill"
-- "print it"
-
-The agent handles the workflow — generating or finding the model, slicing it, and sending it to your printer.
+Send a photo of a sketch and ask it to turn it into a 3D model. Send an STL and tell it to scale to 60mm, multiply 3x on the buildplate, slice, and print. Ask it to find something on Thingiverse and print it directly. It figures out the steps on its own — generation, slicing, printer control — you just tell it what you want in plain language.
 
 ## Adding a printer
 
